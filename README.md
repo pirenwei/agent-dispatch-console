@@ -2,13 +2,15 @@
 
 万事利数智中心出品。项目组可以把订单、设计任务或工作流的执行事件上报到独立的调度台。在浏览器选择一项任务，即可沿调用关系点选节点、查看反馈和回放执行过程。调度台支持多个项目，各项目保留自己的业务系统、智能体和模型供应商。
 
-[打开调度台](https://opc.wensli.cn/agent-dispatch/) · [接入方法及工具](https://opc.wensli.cn/agent-dispatch/#tools) · [开发手册](https://opc.wensli.cn/agent-dispatch/#manual) · [TC68 花型生成实践](https://opc.wensli.cn/agent-dispatch/#tc68) · [GitHub 仓库](https://github.com/pirenwei/agent-dispatch-console)
+[打开调度台](https://opc.wensli.cn/dispatch) · [接入方法及工具](https://opc.wensli.cn/dispatch/#tools) · [开发手册](https://opc.wensli.cn/dispatch/#manual) · [TC68 花型生成实践](https://opc.wensli.cn/dispatch/#tc68) · [GitHub 仓库](https://github.com/pirenwei/agent-dispatch-console)
+
+织联买卖双方可直接进入[订单调度现场](https://opc.wensli.cn/dispatch/orders/)查看订单执行反馈。旧接入前缀 `/agent-dispatch/` 继续兼容已有链接、读票和事件上报。
 
 ## 在托管站试用
 
 1. 打开「接入方法及工具」，点击「创建试用项目」，保存本次显示的项目密钥。
 2. 点击「写入示例回执」，再点「查看任务图谱」。图中每个节点可以点选，时间线支持回放。该示例使用试用回执。
-3. 接入自己的服务时，在后端把调度台站点根地址设为 `DISPATCH_BASE_URL`，项目密钥设为 `DISPATCH_PROJECT_TOKEN`。也可以用 `DISPATCH_TOKEN_FILE` 指向只允许服务账号读取的密钥文件。下载 [Python 客户端示例](https://opc.wensli.cn/agent-dispatch/downloads/example.py)，运行 `python3 example.py` 验证连通性。
+3. 接入自己的服务时，在后端将 `DISPATCH_BASE_URL` 设为 `https://opc.wensli.cn/dispatch`，项目密钥设为 `DISPATCH_PROJECT_TOKEN`。也可以用 `DISPATCH_TOKEN_FILE` 指向只允许服务账号读取的密钥文件。下载 [Python 客户端示例](https://opc.wensli.cn/dispatch/downloads/example.py)，运行 `python3 example.py` 验证连通性。
 4. 将示例调用放到业务系统实际接收任务、调用模型、等待回调、完成或失败的位置。业务系统负责执行和重试。调度台按照收到的回执更新图谱，并提供单个任务的短期只读链接。
 
 共享试用空间有效期为 24 小时。每次领取的项目相互隔离，试用任务仅对持有对应授权的人可见。需要跨天稳定接入，可向部署方申请正式项目，也可从源码自行部署。写入密钥仅供业务后端使用。
@@ -45,10 +47,10 @@ python3 tools/example.py
 
 ```sh
 python3 tools/package_source.py
-docker build -t agent-dispatch-console:1.0.0 .
+docker build -t agent-dispatch-console:1.0.1 .
 docker run -d --name agent-dispatch-console --restart unless-stopped \
   -p 127.0.0.1:18876:18876 -v dispatch-data:/var/lib/dispatch \
-  -e DISPATCH_ORIGINS=http://127.0.0.1:18876 agent-dispatch-console:1.0.0
+  -e DISPATCH_ORIGINS=http://127.0.0.1:18876 agent-dispatch-console:1.0.1
 ```
 
 备份应使用 SQLite 在线备份接口或停机后的完整数据目录快照，恢复后核对项目、任务和回执。公开源包只包含 [源码清单](SOURCE-MANIFEST) 中列出的文件。从相同源码运行 `python3 tools/package_source.py` 可以重新生成站内下载文件。

@@ -7,6 +7,7 @@ README.md
 SOURCE-MANIFEST
 package.json
 public/app.js
+public/console.js
 public/graph.js
 public/index.html
 public/styles.css
