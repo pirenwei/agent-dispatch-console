@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>TC68 花型生成 · 智能体调度台</title>
+<style>
+:root{color-scheme:dark;--base:#091116;--panel:#101a21;--edge:#293941;--text:#e9eff0;--muted:#a3b5bb;--mint:#8ce7d0;--blue:#9dc9ef;--warn:#f0c887;--bad:#f2a4a9;--mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-family:"PingFang SC","Microsoft Yahei",system-ui,sans-serif}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 6% 0%,#15212b 0%,transparent 47%),var(--base);color:var(--text);min-height:100vh}button,select{font:inherit;color:inherit}button{cursor:pointer}button:focus-visible,select:focus-visible{outline:2px solid var(--mint);outline-offset:4px}.top{border-bottom:1px solid var(--edge);padding:15px max(4vw,16px);display:flex;align-items:center;gap:12px;min-height:62px}.brand{font-weight:750;font-size:18px;display:inline-flex;align-items:center;gap:8px}.loom{display:inline-flex;align-items:center;justify-content:center;width:34px;height:25px;transform:skew(-25deg)}.loom i{width:8px;border-radius:6px;background:linear-gradient(180deg,#ddabfd,#8d88f4);height:24px}.loom i:nth-child(2){height:16px;transform:skew(42deg)}.loom i:nth-child(3){height:17px;background:linear-gradient(180deg,#af8bda,#e095d8)}.sep{width:1px;height:19px;background:var(--edge)}.top em{font-style:normal;color:var(--muted);font-size:13px}.demo{margin-left:auto;display:flex;align-items:center;gap:7px;color:#c6ded7;font-size:13px}.dot{width:7px;height:7px;background:var(--mint);box-shadow:0 0 12px #77f2cb70;border-radius:50%}
+main{margin:0 auto;padding:26px max(4vw,16px) 18px;max-width:1580px}h1,h2,p{margin:0}.hero{display:flex;align-items:flex-end;justify-content:space-between;gap:22px;margin-bottom:22px}.eyebrow{font:11px var(--mono);color:var(--mint);letter-spacing:.14em;margin:3px 0 9px}h1{font-size:clamp(27px,3vw,38px);letter-spacing:-.045em;line-height:1.17}.controls{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.seg{display:flex;align-items:center;background:#0c141a;border:1px solid var(--edge);padding:3px;border-radius:7px}.seg button{background:transparent;border:0;color:var(--muted);font-size:13px;border-radius:4px;padding:9px 13px}.seg button[aria-pressed=true]{background:#263c3c;color:#b8f6e7}.scenario,button.control{border:1px solid #35474e;border-radius:6px;background:#162229;color:var(--text);padding:9px 11px;font-size:13px}button.control{color:var(--mint)}.layout{display:grid;grid-template-columns:minmax(0,2.6fr) minmax(245px,1fr);gap:14px;align-items:stretch}.panel{background:var(--panel);border:1px solid var(--edge);border-radius:9px;overflow:hidden}.bar{display:flex;align-items:center;justify-content:space-between;min-height:49px;padding:10px 17px;border-bottom:1px solid var(--edge);gap:8px}.bar h2{font-size:15px;font-weight:650}.bar h2:before{content:'';display:inline-block;width:3px;height:12px;background:var(--mint);margin-right:9px;border-radius:2px;vertical-align:0}.bar small{font-size:12px;color:var(--muted)}.map{position:relative;height:clamp(300px,36vw,420px);isolation:isolate;background:radial-gradient(ellipse at 18% 53%,#172c37,transparent 46%),radial-gradient(#293b435c .9px,transparent .9px),#0b151d;background-size:auto,18px 18px,auto;overflow:hidden}.map canvas,.map .nodes{position:absolute;inset:0;width:100%;height:100%}.nodes{pointer-events:none}.node{pointer-events:auto;position:absolute;transform:translate(-50%,-50%);text-align:left;border:1px solid #3f535b;background:#142128e8;color:var(--text);padding:11px 12px;border-radius:7px;min-width:94px;box-shadow:0 4px 16px #0002}.node b,.node small{display:block}.node b{font-size:14px;font-weight:650}.node small{font:11px var(--mono);color:var(--muted);margin-top:5px}.node[aria-pressed=true]{outline:1px solid var(--mint);outline-offset:4px}.node[data-tone=good]{border-color:#49776c}.node[data-tone=good] small{color:var(--mint)}.node[data-tone=live]{border-color:#718aab}.node[data-tone=live] small{color:var(--blue)}.node[data-tone=bad] small{color:var(--bad)}.node[data-tone=warn] small{color:var(--warn)}.node[data-tone=idle]{opacity:.66;border-style:dashed}.node.root{background:transparent;border:0;box-shadow:none;padding:66px 0 0;text-align:center;min-width:84px}.node.root b{font-size:13px;color:var(--mint)}.node.root small{font-size:10px}
+.summary{display:flex;align-items:center;gap:9px;border-top:1px solid var(--edge);min-height:42px;padding:10px 16px;color:var(--muted);font-size:12px}.summary span:nth-child(2){margin-left:auto;color:var(--text);font-family:var(--mono)}
+.detail{padding:22px 17px}.detail h3{font-size:20px;margin:4px 0 10px}.detail .kind{font:11px var(--mono);color:var(--mint)}.detail p{font-size:14px;line-height:1.65;color:#c7d4d9}.detail dl{padding:0;margin:18px 0 0}.detail dl div{display:flex;justify-content:space-between;align-items:baseline;gap:12px;border-top:1px solid #27363f;padding:10px 0;font-size:12px}.detail dt{color:var(--muted)}.detail dd{margin:0;text-align:right;overflow-wrap:anywhere}.receipt{margin-top:18px;background:linear-gradient(110deg,#173b3e,#20333e);border:1px solid #305358;border-radius:7px;color:#aff0df;padding:11px;font-size:12px;line-height:1.6}
+.trace{margin-top:14px}.steps{padding:12px 17px;display:flex;flex-wrap:wrap;gap:8px}.evt{background:transparent;border:1px solid #354750;border-radius:5px;padding:7px 10px;color:var(--text);font-size:12px}.evt span{font:10px var(--mono);color:var(--muted);margin-right:7px}.evt[aria-current=step]{border-color:#68a997;background:#18332f}.evt.future{color:#93a5af;border-style:dashed}.keys{display:flex;align-items:center;gap:9px}.keys button{padding:6px 10px}.time{font:11px var(--mono);color:var(--muted)}footer{max-width:1580px;margin:0 auto;padding:0 max(4vw,16px) 20px;color:#8a9da5;font-size:11px}
+@media(max-width:940px){.hero{align-items:start;flex-direction:column;gap:15px}.map{height:330px}.layout{grid-template-columns:minmax(0,1.8fr) minmax(230px,1fr)}.node{padding:8px;min-width:82px}}
+@media(max-width:690px){.top{padding:12px;gap:8px}.brand{font-size:15px}.top em{display:none}.top .sep{display:none}.demo{font-size:11px}main{padding:19px 12px 12px}.controls{gap:8px}.seg button{font-size:12px;padding:8px}.scenario{font-size:12px;max-width:100%;padding:7px}.layout{grid-template-columns:1fr}.map{height:286px}.node{min-width:76px;padding:7px}.node b{font-size:12px}.node small{font-size:10px}.bar{padding:9px 12px}.detail{padding:16px}.detail dl{margin-top:12px}.keys{gap:5px}.summary{font-size:11px}.summary span:last-child{white-space:nowrap}.steps{padding:10px;gap:6px}.evt{padding:5px 7px}.detail dl div{padding:8px 0}}
+</style>
+</head>
+<body>
+<header class="top"><strong class="brand"><span aria-hidden="true" class="loom"><i></i><i></i><i></i></span>万事利织联</strong><span class="sep"></span><em>智能体调度台</em><span class="demo"><i class="dot"></i>接入示意 · 合成回放</span></header>
+<main>
+<section class="hero"><div><p class="eyebrow">TC68 / 花型开发</p><h1>花型生成调度</h1></div>
+<div class="controls"><div class="seg" role="group" aria-label="接入方式"><button id="basic" aria-pressed="true">仅现有任务状态</button><button id="enriched" aria-pressed="false">补充调用事件后</button></div>
+<select id="scenario" class="scenario" aria-label="回放情形"><option value="success">完成回放</option><option value="failure">失败回放</option><option value="missing">回执待核对</option></select></div></section>
+<div class="layout"><section class="panel"><div class="bar"><h2>协作图谱</h2><small>点选节点看回执</small></div><div class="map" id="map"><canvas id="canvas" aria-hidden="true"></canvas><div id="nodes" class="nodes"></div></div><div class="summary"><span id="summary"></span><span id="position"></span></div></section>
+<aside class="panel" aria-label="节点回执"><div class="bar"><h2>节点回执</h2><small>合成样本</small></div><div class="detail" id="detail"></div></aside></div>
+<section class="panel trace"><div class="bar"><h2>执行轨迹</h2><div class="keys"><span id="time" class="time"></span><button id="play" class="control">暂停</button></div></div><div class="steps" id="steps" aria-label="按事件定位回放"></div></section>
+</main><footer>万事利数智中心</footer>
+<script>
+'use strict';
+const byId=id=>document.getElementById(id);
+const canvas=byId('canvas'),ctx=canvas.getContext('2d');
+let mode='basic',scenario='success',index=0,selected='task',timer,playing=false,nodes=[],events=[];
+let width=0,height=0,motionStart=performance.now(),raf=0;
+const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+const names={task:'花型任务',provider:'生成服务',state:'源任务状态'};
+const colors={good:'#84e8ca',live:'#a0c9f6',bad:'#ee9ba4',warn:'#e8c48e',idle:'#537078'};
+function event(step,node,title,source,tone,mark,description){return {step,node,title,source,tone,mark,description}}
+function build(){
+ const start=event(0,'task','任务处理中','TC68 任务快照','live','状态 0','任务进入处理状态。此状态无法区分排队、供应商执行或结果归档。');
+ const queue=[start];
+ if(mode==='enriched'){
+  queue.push(event(1,'provider','开始调用生成服务','新增调用边界事件','live','调用开始','调用方已向生成服务发起请求，示例以调用开始回执点亮此节点。'));
+  if(scenario!=='missing')queue.push(event(3,'provider',scenario==='success'?'收到生成服务响应':'生成服务返回错误','新增调用边界事件',scenario==='success'?'good':'bad',scenario==='success'?'已返回':'返回错误',scenario==='success'?'调用已返回，等待 TC68 确认任务终态。':'调用返回错误，源任务将独立登记此次处理的最终状态。'));
+ }
+ if(scenario==='success')queue.push(event(5,'state','任务完成','TC68 任务快照','good','状态 1','TC68 已记录任务完成。示意数据只包含状态，没有接入花型原稿。'));
+ else if(scenario==='failure')queue.push(event(5,'state','任务失败','TC68 任务快照','bad','状态 2','TC68 已记录任务失败。只有任务状态时，无法进一步判断失败环节。'));
+ else queue.push(event(5,'state','终态待核对','观测窗口截止','warn','缺少终态','观察窗口内尚未收到终态。保留最近一次已知的源状态 0，实际执行结果有待源系统核对。'));
+ return queue;
+}
+function layout(){const compact=width<540;return mode==='basic'?[['task',.23,.48],['state',.73,.48]]:
+ compact?[['task',.19,.52],['provider',.51,.28],['state',.78,.66]]:[['task',.17,.52],['provider',.48,.34],['state',.79,.53]];}
+function current(id){return events.slice(0,index+1).reverse().find(e=>e.node===id);}
+function latest(id){
+ const e=current(id);
+ if(id==='task'&&index===events.length-1&&scenario!=='missing')return {tone:'good',mark:'已记录'};
+ if(id==='provider'&&scenario==='missing'&&index===events.length-1)return {tone:'warn',mark:'待核对'};
+ return e||{tone:'idle',mark:'待回执'};
+}
+function hint(id){return id==='provider'?'等待调用开始回执。':'等待 TC68 返回任务终态。'}
+function elem(tag,txt,cls){const e=document.createElement(tag);if(txt)e.textContent=txt;if(cls)e.className=cls;return e;}
+function showDetail(){
+ const d=byId('detail'),e=current(selected);d.replaceChildren();
+ d.append(elem('small',e?e.source:'等待回执','kind'),elem('h3',names[selected]),elem('p',e?e.description:hint(selected)));
+ const dl=elem('dl');const fields=[['当前回执',e?e.title:'待回执'],['回放时间',e?'+'+e.step+' 秒':'—'],['来源',e?e.source:'—']];
+ for(const [a,b]of fields){const row=elem('div');row.append(elem('dt',a),elem('dd',b));dl.append(row);}d.append(dl);
+ if(index===events.length-1&&scenario==='missing')d.append(elem('div','回执待核对 · 保留已知状态 0。','receipt'));
+}
+function selectNode(id){selected=id;byId('nodes').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.node===id)));showDetail();}
+function render(){
+ nodes=layout();const wrap=byId('nodes');wrap.replaceChildren();
+ for(const [id,x,y]of nodes){const b=elem('button','','node'+(id==='task'?' root':'')),s=latest(id);b.dataset.node=id;b.dataset.tone=s.tone;b.style.left=x*100+'%';b.style.top=y*100+'%';b.setAttribute('aria-pressed',String(selected===id));b.setAttribute('aria-label',names[id]+'，'+s.mark);b.append(elem('b',names[id]),elem('small',s.mark));b.onclick=()=>selectNode(id);wrap.append(b);}
+ const steps=byId('steps');steps.replaceChildren();events.forEach((e,i)=>{const b=elem('button','',i>index?'evt future':'evt');b.setAttribute('aria-current',i===index?'step':'false');b.append(elem('span','+'+e.step+'s'),document.createTextNode(e.title));b.onclick=()=>{stop();index=i;selected=e.node;render();byId('steps').children[i].focus({preventScroll:true})};steps.append(b)});
+ byId('summary').textContent=mode==='basic'?'TC68 生成记录 · 仅任务级状态':'TC68 生成记录 + 调用边界回执';
+ byId('position').textContent=(index+1)+' / '+events.length;byId('time').textContent='+'+events[index].step+' s';byId('play').textContent=playing?'暂停':index===events.length-1?'重新回放':'继续回放';
+ for(const m of ['basic','enriched'])byId(m).setAttribute('aria-pressed',String(mode===m));
+ showDetail();paint(performance.now());
+}
+function stop(){playing=false;clearTimeout(timer);}
+function advance(){if(index>=events.length-1){stop();render();return;}timer=setTimeout(()=>{index++;selected=events[index].node;if(index===events.length-1)stop();render();if(playing)advance()},(events[index+1].step-events[index].step)*780);}
+function reset(){stop();events=build();index=0;selected=events[0].node;playing=!reduced.matches;render();if(playing)advance();}
+for(const m of ['basic','enriched'])byId(m).onclick=()=>{mode=m;reset();};
+byId('scenario').onchange=e=>{scenario=e.target.value;reset();};
+byId('play').onclick=()=>{if(playing)stop();else{if(index>=events.length-1){index=0;selected=events[0].node;}playing=true;advance();}render()};
+function paint(now){
+ ctx.clearRect(0,0,width,height);const t=reduced.matches?0:(now-motionStart)/1000;
+ for(let i=1;i<nodes.length;i++){
+  const [id,x,y]=nodes[i],[prev,px,py]=nodes[i-1];const a=[px*width,py*height],b=[x*width,y*height],dx=(b[0]-a[0])*.52,s=latest(id);
+  ctx.beginPath();ctx.moveTo(...a);ctx.bezierCurveTo(a[0]+dx,a[1],b[0]-dx,b[1],...b);ctx.strokeStyle=colors[s.tone];ctx.globalAlpha=s.tone==='idle'?.28:.75;ctx.setLineDash(s.tone==='idle'?[3,5]:[]);ctx.stroke();ctx.setLineDash([]);
+  if(playing&&current(id)&&!reduced.matches){const u=(t*.53)%1,v=1-u;const cx=v*v*v*a[0]+3*v*v*u*(a[0]+dx)+3*v*u*u*(b[0]-dx)+u*u*u*b[0],cy=(v*v*v+3*v*v*u)*a[1]+(3*v*u*u+u*u*u)*b[1];ctx.fillStyle=colors[s.tone];ctx.beginPath();ctx.arc(cx,cy,2.4,0,Math.PI*2);ctx.fill();}
+ }
+ ctx.globalAlpha=1;if(nodes.length){const [,x,y]=nodes[0];sphere(x*width,y*height-17,width<540?25:36,t);}
+}
+function sphere(x,y,r,t){ctx.save();ctx.translate(x,y);const glow=ctx.createRadialGradient(0,0,0,0,0,r*1.7);glow.addColorStop(0,'#91f0d52b');glow.addColorStop(.62,'#69cfc522');glow.addColorStop(1,'#07151c00');ctx.fillStyle=glow;ctx.fillRect(-2*r,-2*r,4*r,4*r);for(let j=0;j<19;j++){ctx.beginPath();const a=j*.28+t*.10;for(let k=0;k<=94;k++){const b=k/94*Math.PI*2;const x0=r*Math.cos(b),y0=r*Math.sin(b)*Math.cos(a),px=x0*.84-y0*.54,py=x0*.54+y0*.84;k?ctx.lineTo(px,py):ctx.moveTo(px,py);}ctx.strokeStyle=j%3===0?'#b1fae2a0':'#88d5ee5e';ctx.lineWidth=.75;ctx.stroke();}ctx.restore();}
+function frame(t){if(!document.hidden)paint(t);if(!reduced.matches&&!document.hidden)raf=requestAnimationFrame(frame);}
+function animate(){cancelAnimationFrame(raf);if(!document.hidden)frame(performance.now());}
+function resize(){const box=byId('map').getBoundingClientRect();width=box.width;height=box.height;const dpr=Math.min(devicePixelRatio||1,2);canvas.width=Math.round(width*dpr);canvas.height=Math.round(height*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);if(events.length)render();}
+new ResizeObserver(resize).observe(byId('map'));reduced.addEventListener('change',()=>{if(reduced.matches){stop();render();}animate()});document.addEventListener('visibilitychange',animate);resize();reset();animate();
+</script>
+</body></html>

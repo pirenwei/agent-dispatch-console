@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark"><meta name="referrer" content="no-referrer">
+  <title>智能体调度台 · 万事利数智中心</title>
+  <link rel="stylesheet" href="./styles.css"><script type="module" src="./app.js"></script>
+</head>
+<body>
+  <a class="skip" href="#main">跳至内容</a>
+  <header><div class="bar">
+    <a class="brand" href="#workspace"><span class="mark" aria-hidden="true"><i></i></span><strong>智能体调度台</strong></a>
+    <nav aria-label="主导航"><a href="#workspace">调度现场</a><a href="#tools">接入工具</a><a href="#manual">开发手册</a><a href="#tc68">TC68 实践</a></nav>
+    <a class="market" href="https://opc.wensli.cn/" target="_blank" rel="noopener">织联平台 ↗</a>
+  </div></header>
+  <main id="main" tabindex="-1">
+    <section id="workspace" class="view">
+      <div class="intro"><div><div class="eyebrow"><span></span> DISPATCH CONSOLE</div><h1>智能体调度台</h1><p>沿着一项任务，查看智能体、模型与工具的协作过程。</p></div><div class="actionrow intro-actions"><a class="button" href="https://opc.wensli.cn/dispatch/" target="_blank" rel="noopener">织联订单现场 ↗</a><a class="button ghost" href="#tools">接入我的项目 <b>↗</b></a></div></div>
+      <div class="taskbar"><div class="tasklist" id="tasks" aria-label="选择任务"></div><button class="quiet refresh" id="refresh">↻ 刷新</button></div>
+      <p class="notice" id="network" role="status"></p>
+      <div class="field">
+        <section class="graphpanel" aria-label="任务调用图谱">
+          <div class="panelhead"><div><div class="over">调用图谱</div><h2 id="run-title">读取任务中</h2></div><div class="graph-tags"><span class="graph-status" id="run-status"></span><span class="tag" id="run-source">载入中</span></div></div>
+          <div class="stage" id="stage"><canvas id="wires" aria-hidden="true"></canvas><div id="nodes" class="nodes" role="group" aria-label="选择调用节点"></div><div id="emptygraph" class="emptygraph" hidden>等待第一条执行回执</div></div>
+          <div class="transport"><button class="play" id="play"><span aria-hidden="true">▷</span> 回放</button><input id="scrub" type="range" min="0" max="1" value="0" aria-label="回放位置"><span id="frame">0 / 0</span><button class="quiet" id="latest">最新</button></div>
+        </section>
+        <aside class="inspector"><div class="panelhead"><div><div class="over">执行反馈</div><h2>节点详情</h2></div><i class="inspect-symbol" aria-hidden="true">◎</i></div><div id="details" class="details"></div></aside>
+      </div>
+      <section class="timeline"><div class="panelhead"><div><div class="over">运行记录</div><h2>回执时间线</h2></div><span class="counter" id="total"></span></div><div id="events" class="events"></div></section>
+    </section>
+    <section id="tools" class="view" hidden>
+      <div class="intro"><div><div class="eyebrow"><span></span> INTEGRATION</div><h1>接入方法及工具</h1><p>用一次试用任务验证事件上报、图谱与分享，再接入自己的服务端。</p></div></div>
+      <div class="docsgrid">
+        <article class="doc feature"><div class="over">在线联调</div><h2>创建试用项目</h2><p>领取独立的 24 小时试用空间，每个空间可建 5 项任务，每项最多写入 60 条回执。任务仅凭项目授权或单次任务读票查看。</p>
+          <button class="button primary" id="trial-create">创建试用项目 <b>＋</b></button><p id="trial-status" role="status"></p>
+          <div id="trial-space" hidden><dl id="trial-meta"></dl>
+            <p>写入密钥只在本页暂存。请保存到自己后端的环境变量。</p>
+            <div class="actionrow"><button class="button" id="copy-key">复制试用密钥</button><button class="button" id="trial-run">写入示例回执</button></div>
+            <div class="actionrow" id="ticket-actions" hidden><a class="button primary" id="trial-open" href="#workspace">查看任务图谱 →</a><button class="button" id="copy-ticket">复制短期只读链接</button></div>
+          </div>
+        </article>
+        <article class="doc"><div class="over">客户端工具</div><h2>从自己的服务端上报</h2><p>下载 Python 示例，将试用密钥设为 <code>DISPATCH_PROJECT_TOKEN</code>，按下列命令运行。脚本使用标准库生成测试回执，并在成功后输出运行编号。</p><pre><code id="cli-code"></code></pre><div class="actionrow"><a class="button" href="./downloads/example.py" download>下载 Python 示例 ↓</a><button class="quiet" id="copy-cli">复制命令</button></div></article>
+        <article class="doc"><div class="over">接口契约</div><h2>OpenAPI</h2><p>在服务端对照接口契约接入，查看请求字段、鉴权与响应结构。</p><a class="button" href="./downloads/openapi.json" download>下载接口定义 ↓</a></article>
+        <article class="doc"><div class="over">独立部署</div><h2>项目源码</h2><p>下载本版静态查看器、独立事件服务和开发工具，供团队自行部署。</p><div class="actionrow"><a class="button" href="./downloads/agent-dispatch-console-1.0.0.zip" download>下载源码包 ↓</a><a class="button" href="https://github.com/pirenwei/agent-dispatch-console" target="_blank" rel="noopener">GitHub 仓库 ↗</a></div></article>
+      </div>
+    </section>
+    <section id="manual" class="view" hidden>
+      <div class="intro"><div><div class="eyebrow"><span></span> DEVELOPER GUIDE</div><h1>开发手册</h1><p>把业务系统已经产生的执行回执，映射为调度台可读取的任务。</p></div><a class="button" href="./downloads/openapi.json" download>OpenAPI ↓</a></div>
+      <div class="docstack">
+        <article class="doc"><h2>建立一条任务链</h2><ol><li><strong>为项目配置密钥。</strong>部署方运行 <code>python3 tools/manage.py create-project my-team --token-file ~/my-team.token</code>，将密钥交给项目服务端。短期联调可在接入工具中开通试用。</li><li><strong>关联原业务任务。</strong>向 <code>POST api/v1/runs</code> 提交 <code>externalId</code> 和 <code>title</code>，保存返回的运行 ID。</li><li><strong>在执行端上报。</strong>向 <code>POST api/v1/runs/{id}/events</code> 逐条发送开始、等待和完成回执。同一回执重传使用同一 <code>eventId</code>。将根节点的 <code>stepId</code> 设为 <code>run</code> 以更新任务状态。</li><li><strong>在原项目提供入口。</strong>业务服务端先核对任务与访客权限，再向 <code>POST api/v1/runs/{id}/tickets</code> 申请单任务读票，拼接 <code>#run/{id}?ticket={token}</code> 打开查看器；读票有效期最长 10 分钟。</li></ol></article>
+        <article class="doc"><h2>事件示例</h2><p>仅在实际取得调用关系时填写 <code>parentStepId</code>。<code>sourceSequence</code> 用于处理同一步骤的乱序回执，重试使用新的 <code>attempt</code>。</p><pre><code>{
+  "eventId": "drawing-start-1",
+  "stepId": "drawing", "parentStepId": "run",
+  "attempt": 1, "sourceSequence": 1,
+  "occurredAt": "2026-11-22T09:00:03Z",
+  "state": "running", "actorKind": "model",
+  "label": "花型生成渠道已接收请求"
+}</code></pre><p>业务端用 <code>Authorization: Bearer &lt;项目密钥&gt;</code> 上报。可用状态为 <code>queued</code>、<code>running</code>、<code>waiting</code>、<code>succeeded</code>、<code>failed</code>、<code>unknown</code>。</p></article>
+        <article class="doc"><h2>读取、分享与嵌入</h2><p>公开列表使用 <code>GET api/v1/public/runs</code>。详情使用 <code>GET api/v1/runs/{id}</code>，下次从 <code>?after={cursor}</code> 继续读取。私有任务使用临时读票获取详情。</p><p>正式项目先填写独立的 <code>publicTitle</code> 和各回执的 <code>publicLabel</code>，核对可展示字段，再以 <code>PATCH api/v1/runs/{id}/visibility</code> 设置 <code>{"public":true}</code>。试用项目保持私有。</p><p>同源部署可将任务链接放入 iframe；独立域名默认可作为新窗口打开。跨站嵌入须由部署方配置允许的项目来源。查看与回放只读事件，不会重复调用模型。</p></article>
+      </div>
+    </section>
+    <section id="tc68" class="view" hidden>
+      <div class="intro"><div><div class="eyebrow"><span></span> TC68 INTEGRATION</div><h1>TC68 项目实践</h1><p>从一次花型生成开始，把业务任务、模型调用和最终回执串起来。</p></div></div>
+      <article class="doc demohero"><div><div class="over">合成回放</div><h2>TC68 花型生成动效样例</h2><p>打开可交互样例，点选节点、查看反馈，也可以从头回放。样例使用合成事件，TC68 生产链路需由项目组联调。</p><a class="button primary" href="./tc68-demo.html" target="_blank" rel="noopener">打开 TC68 花型生成动效样例 ↗</a></div><div class="demoart" aria-hidden="true"><i></i><b>✦</b></div></article>
+      <div class="docsgrid"><article class="doc"><h2>先接普通花型生成</h2><p>提交生成时用源任务号关联运行。在现有的模型渠道调用、异步回执和结果归档处上报；设计聊天的生成记录增加“查看调度”入口。</p><dl><dt>源状态 0</dt><dd>标为处理中，收到明确渠道回执后再细分。</dd><dt>源状态 1</dt><dd>核对源端可读结果后标为完成。</dd><dt>源状态 2</dt><dd>结合源端原因，区分失败与待核对。</dd></dl></article><article class="doc"><h2>再接多步工作流</h2><p>由 TC68 确认目标环境已启用内部工作流并选定一个模板。按真实执行顺序记录工作进程领取任务、请求模型、等待、结果处理及终态。</p><p>复用原系统已经产生的回执，避免展示端轮询会触发模型调用或写入业务状态的接口。模型、订单和成果在原系统继续按用户授权访问。</p></article></div>
+      <a class="button" href="#tools">开始项目联调 →</a>
+    </section>
+  </main>
+  <footer><span>万事利数智中心</span><span>智能体调度台 · 1.0</span></footer><div id="toast" role="status"></div>
+</body></html>
