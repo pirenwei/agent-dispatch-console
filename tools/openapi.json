@@ -1,0 +1,884 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "智能体调度台 · Agent Dispatch Console",
+    "version": "1.0.0",
+    "description": "万事利数智中心 · HTTP event ingestion, snapshot and project-scoped access."
+  },
+  "servers": [
+    {
+      "url": "../",
+      "description": "Public service root relative to downloads/openapi.json, including reverse proxy prefix."
+    }
+  ],
+  "paths": {
+    "/api/v1/health": {
+      "get": {
+        "summary": "Check service and database availability",
+        "security": [
+          {}
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Health"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "400 invalid JSON, 401 invalid project credential, 403 forbidden, 404 unavailable, 409 idempotency or cursor conflict, 413 body limit, 415 content type, 422 schema, 429 quota, 503 storage unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/trials": {
+      "post": {
+        "summary": "Create a private trial project",
+        "description": "Same-origin browser form. Credentials returned once, valid 24 hours. Up to five runs and 60 events per run. Rate and global capacity limits apply.",
+        "security": [
+          {}
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Empty"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Trial"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "400 invalid JSON, 401 invalid project credential, 403 forbidden, 404 unavailable, 409 idempotency or cursor conflict, 413 body limit, 415 content type, 422 schema, 429 quota, 503 storage unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "Origin",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/api/v1/runs": {
+      "get": {
+        "summary": "List the caller's project runs",
+        "security": [
+          {
+            "project": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Runs"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "400 invalid JSON, 401 invalid project credential, 403 forbidden, 404 unavailable, 409 idempotency or cursor conflict, 413 body limit, 415 content type, 422 schema, 429 quota, 503 storage unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 2147483647,
+              "default": 0
+            }
+          }
+        ]
+      },
+      "post": {
+        "summary": "Create a private run",
+        "description": "An exact replay with the same project and externalId returns the existing run. Changed creation data yields HTTP 409.",
+        "security": [
+          {
+            "project": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RunInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Run"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "400 invalid JSON, 401 invalid project credential, 403 forbidden, 404 unavailable, 409 idempotency or cursor conflict, 413 body limit, 415 content type, 422 schema, 429 quota, 503 storage unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/public/runs": {
+      "get": {
+        "summary": "List explicitly published runs",
+        "security": [
+          {}
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Runs"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "400 invalid JSON, 401 invalid project credential, 403 forbidden, 404 unavailable, 409 idempotency or cursor conflict, 413 body limit, 415 content type, 422 schema, 429 quota, 503 storage unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 2147483647,
+              "default": 0
+            }
+          }
+        ]
+      }
+    },
+    "/api/v1/runs/{runId}": {
+      "parameters": [
+        {
+          "name": "runId",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "pattern": "^run_[a-f0-9]{32}$"
+          }
+        }
+      ],
+      "get": {
+        "summary": "Read a snapshot or cursor-based increment",
+        "description": "At most 200 events, ordered by durable receipt cursor. Continue while hasMore. Anonymous public views use only public labels and opaque IDs. Read tickets are run-specific.",
+        "security": [
+          {
+            "project": []
+          },
+          {
+            "readTicket": []
+          },
+          {}
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Snapshot"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "400 invalid JSON, 401 invalid project credential, 403 forbidden, 404 unavailable, 409 idempotency or cursor conflict, 413 body limit, 415 content type, 422 schema, 429 quota, 503 storage unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "after",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 2147483647,
+              "default": 0
+            }
+          }
+        ]
+      }
+    },
+    "/api/v1/runs/{runId}/events": {
+      "parameters": [
+        {
+          "name": "runId",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "pattern": "^run_[a-f0-9]{32}$"
+          }
+        }
+      ],
+      "post": {
+        "summary": "Append an event with replay protection",
+        "description": "Preserve eventId, occurredAt and payload across retries. Source sequence is unique per step and attempt. Root stepId is run. Parent references may arrive out of order.",
+        "security": [
+          {
+            "project": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EventInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Receipt"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "400 invalid JSON, 401 invalid project credential, 403 forbidden, 404 unavailable, 409 idempotency or cursor conflict, 413 body limit, 415 content type, 422 schema, 429 quota, 503 storage unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/runs/{runId}/visibility": {
+      "parameters": [
+        {
+          "name": "runId",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "pattern": "^run_[a-f0-9]{32}$"
+          }
+        }
+      ],
+      "patch": {
+        "summary": "Publish or withdraw a run",
+        "description": "Publishing requires an explicitly supplied publicTitle. Trial projects cannot publish. Public events show only publicLabel or a generic state label.",
+        "security": [
+          {
+            "project": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Visibility"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Publication"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "400 invalid JSON, 401 invalid project credential, 403 forbidden, 404 unavailable, 409 idempotency or cursor conflict, 413 body limit, 415 content type, 422 schema, 429 quota, 503 storage unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/runs/{runId}/tickets": {
+      "parameters": [
+        {
+          "name": "runId",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "pattern": "^run_[a-f0-9]{32}$"
+          }
+        }
+      ],
+      "post": {
+        "summary": "Issue a scoped read-only ticket",
+        "description": "Valid for up to ten minutes, without exceeding the project lifetime. Use as a bearer credential.",
+        "security": [
+          {
+            "project": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Empty"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Ticket"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "400 invalid JSON, 401 invalid project credential, 403 forbidden, 404 unavailable, 409 idempotency or cursor conflict, 413 body limit, 415 content type, 422 schema, 429 quota, 503 storage unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "project": {
+        "type": "http",
+        "scheme": "bearer",
+        "description": "Server-held project write credential."
+      },
+      "readTicket": {
+        "type": "http",
+        "scheme": "bearer",
+        "description": "Short-lived ticket for one run."
+      }
+    },
+    "schemas": {
+      "State": {
+        "type": "string",
+        "enum": [
+          "queued",
+          "running",
+          "waiting",
+          "succeeded",
+          "failed",
+          "unknown"
+        ]
+      },
+      "Health": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string"
+          },
+          "service": {
+            "type": "string"
+          },
+          "apiVersion": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "status",
+          "service",
+          "apiVersion"
+        ],
+        "additionalProperties": false
+      },
+      "Empty": {
+        "type": "object",
+        "additionalProperties": false
+      },
+      "Trial": {
+        "type": "object",
+        "properties": {
+          "projectId": {
+            "type": "string"
+          },
+          "token": {
+            "type": "string"
+          },
+          "expiresAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "limits": {
+            "type": "object",
+            "properties": {
+              "runs": {
+                "type": "integer"
+              },
+              "eventsPerRun": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "runs",
+              "eventsPerRun"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "projectId",
+          "token",
+          "expiresAt",
+          "limits"
+        ],
+        "additionalProperties": false
+      },
+      "RunInput": {
+        "type": "object",
+        "properties": {
+          "externalId": {
+            "type": "string",
+            "pattern": "^[a-zA-Z0-9_-][a-zA-Z0-9_.-]{0,95}$"
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "publicTitle": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          }
+        },
+        "required": [
+          "externalId",
+          "title"
+        ],
+        "additionalProperties": false
+      },
+      "Run": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "status": {
+            "$ref": "#/components/schemas/State"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "eventCount": {
+            "type": "integer"
+          },
+          "public": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "status",
+          "updatedAt",
+          "eventCount",
+          "public"
+        ],
+        "additionalProperties": false
+      },
+      "Runs": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Run"
+            }
+          },
+          "count": {
+            "type": "integer"
+          },
+          "limit": {
+            "type": "integer"
+          },
+          "offset": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "items",
+          "count",
+          "limit",
+          "offset"
+        ],
+        "additionalProperties": false
+      },
+      "EventInput": {
+        "type": "object",
+        "properties": {
+          "eventId": {
+            "type": "string",
+            "pattern": "^[a-zA-Z0-9_-][a-zA-Z0-9_.-]{0,95}$"
+          },
+          "stepId": {
+            "type": "string",
+            "pattern": "^[a-zA-Z0-9_-][a-zA-Z0-9_.-]{0,95}$"
+          },
+          "parentStepId": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[a-zA-Z0-9_-][a-zA-Z0-9_.-]{0,95}$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "attempt": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2147483647
+          },
+          "sourceSequence": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2147483647
+          },
+          "occurredAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "state": {
+            "$ref": "#/components/schemas/State"
+          },
+          "actorKind": {
+            "type": "string",
+            "enum": [
+              "agent",
+              "model",
+              "tool",
+              "human",
+              "workflow",
+              "system"
+            ]
+          },
+          "label": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "publicLabel": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          }
+        },
+        "required": [
+          "eventId",
+          "stepId",
+          "sourceSequence",
+          "occurredAt",
+          "state",
+          "actorKind",
+          "label"
+        ],
+        "additionalProperties": false
+      },
+      "Event": {
+        "type": "object",
+        "properties": {
+          "eventId": {
+            "type": "string",
+            "pattern": "^[a-zA-Z0-9_-][a-zA-Z0-9_.-]{0,95}$"
+          },
+          "stepId": {
+            "type": "string",
+            "pattern": "^[a-zA-Z0-9_-][a-zA-Z0-9_.-]{0,95}$"
+          },
+          "parentStepId": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[a-zA-Z0-9_-][a-zA-Z0-9_.-]{0,95}$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "attempt": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2147483647
+          },
+          "sourceSequence": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2147483647
+          },
+          "occurredAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "state": {
+            "$ref": "#/components/schemas/State"
+          },
+          "actorKind": {
+            "type": "string",
+            "enum": [
+              "agent",
+              "model",
+              "tool",
+              "human",
+              "workflow",
+              "system"
+            ]
+          },
+          "label": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "cursor": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "eventId",
+          "stepId",
+          "parentStepId",
+          "attempt",
+          "sourceSequence",
+          "occurredAt",
+          "state",
+          "actorKind",
+          "label",
+          "cursor"
+        ],
+        "additionalProperties": false
+      },
+      "Receipt": {
+        "type": "object",
+        "properties": {
+          "cursor": {
+            "type": "integer"
+          },
+          "duplicate": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "cursor",
+          "duplicate"
+        ],
+        "additionalProperties": false
+      },
+      "Snapshot": {
+        "type": "object",
+        "properties": {
+          "run": {
+            "$ref": "#/components/schemas/Run"
+          },
+          "events": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Event"
+            }
+          },
+          "cursor": {
+            "type": "integer"
+          },
+          "hasMore": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "run",
+          "events",
+          "cursor",
+          "hasMore"
+        ],
+        "additionalProperties": false
+      },
+      "Visibility": {
+        "type": "object",
+        "properties": {
+          "public": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "public"
+        ],
+        "additionalProperties": false
+      },
+      "Publication": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "public": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "public"
+        ],
+        "additionalProperties": false
+      },
+      "Ticket": {
+        "type": "object",
+        "properties": {
+          "token": {
+            "type": "string"
+          },
+          "expiresAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "token",
+          "expiresAt"
+        ],
+        "additionalProperties": false
+      },
+      "Error": {
+        "type": "object",
+        "properties": {
+          "error": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "error"
+        ],
+        "additionalProperties": false
+      }
+    }
+  }
+}
