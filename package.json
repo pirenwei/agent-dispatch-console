@@ -1,0 +1,11 @@
+{
+  "name": "agent-dispatch-console",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Independent agent execution event console",
+  "license": "MIT",
+  "scripts": {
+    "start": "python3 server/main.py",
+    "test": "python3 -m unittest discover -s tests -v"
+  }
+}
