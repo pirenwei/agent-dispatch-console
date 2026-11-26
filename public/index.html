@@ -4,7 +4,7 @@
   <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="dark"><meta name="referrer" content="no-referrer">
   <title>智能体调度台 · 万事利数智中心</title>
-  <link rel="stylesheet" href="./styles.css"><script type="module" src="./app.js"></script>
+  <link rel="stylesheet" href="./styles.css"><script type="module" src="./console.js"></script>
 </head>
 <body>
   <a class="skip" href="#main">跳至内容</a>
@@ -15,7 +15,7 @@
   </div></header>
   <main id="main" tabindex="-1">
     <section id="workspace" class="view">
-      <div class="intro"><div><div class="eyebrow"><span></span> DISPATCH CONSOLE</div><h1>智能体调度台</h1><p>沿着一项任务，查看智能体、模型与工具的协作过程。</p></div><div class="actionrow intro-actions"><a class="button" href="https://opc.wensli.cn/dispatch/" target="_blank" rel="noopener">织联订单现场 ↗</a><a class="button ghost" href="#tools">接入我的项目 <b>↗</b></a></div></div>
+      <div class="intro"><div><div class="eyebrow"><span></span> DISPATCH CONSOLE</div><h1>智能体调度台</h1><p>沿着一项任务，查看智能体、模型与工具的协作过程。</p></div><div class="actionrow intro-actions"><a class="button" href="https://opc.wensli.cn/dispatch/orders/" target="_blank" rel="noopener">织联订单现场 ↗</a><a class="button ghost" href="#tools">接入我的项目 <b>↗</b></a></div></div>
       <div class="taskbar"><div class="tasklist" id="tasks" aria-label="选择任务"></div><button class="quiet refresh" id="refresh">↻ 刷新</button></div>
       <p class="notice" id="network" role="status"></p>
       <div class="field">
@@ -41,7 +41,7 @@
         </article>
         <article class="doc"><div class="over">客户端工具</div><h2>从自己的服务端上报</h2><p>下载 Python 示例，将试用密钥设为 <code>DISPATCH_PROJECT_TOKEN</code>，按下列命令运行。脚本使用标准库生成测试回执，并在成功后输出运行编号。</p><pre><code id="cli-code"></code></pre><div class="actionrow"><a class="button" href="./downloads/example.py" download>下载 Python 示例 ↓</a><button class="quiet" id="copy-cli">复制命令</button></div></article>
         <article class="doc"><div class="over">接口契约</div><h2>OpenAPI</h2><p>在服务端对照接口契约接入，查看请求字段、鉴权与响应结构。</p><a class="button" href="./downloads/openapi.json" download>下载接口定义 ↓</a></article>
-        <article class="doc"><div class="over">独立部署</div><h2>项目源码</h2><p>下载本版静态查看器、独立事件服务和开发工具，供团队自行部署。</p><div class="actionrow"><a class="button" href="./downloads/agent-dispatch-console-1.0.0.zip" download>下载源码包 ↓</a><a class="button" href="https://github.com/pirenwei/agent-dispatch-console" target="_blank" rel="noopener">GitHub 仓库 ↗</a></div></article>
+        <article class="doc"><div class="over">独立部署</div><h2>项目源码</h2><p>下载本版静态查看器、独立事件服务和开发工具，供团队自行部署。</p><div class="actionrow"><a class="button" href="./downloads/agent-dispatch-console-1.0.1.zip" download>下载源码包 ↓</a><a class="button" href="https://github.com/pirenwei/agent-dispatch-console" target="_blank" rel="noopener">GitHub 仓库 ↗</a></div></article>
       </div>
     </section>
     <section id="manual" class="view" hidden>
@@ -66,5 +66,5 @@
       <a class="button" href="#tools">开始项目联调 →</a>
     </section>
   </main>
-  <footer><span>万事利数智中心</span><span>智能体调度台 · 1.0</span></footer><div id="toast" role="status"></div>
+  <footer><span>万事利数智中心</span><span>智能体调度台 · 1.0.1</span></footer><div id="toast" role="status"></div>
 </body></html>
