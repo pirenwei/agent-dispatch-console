@@ -1,4 +1,5 @@
 """Build the reproducible public source distribution from the release manifest."""
+import json
 import os
 import tempfile
 import zipfile
@@ -6,7 +7,7 @@ from pathlib import Path
 
 
 ROOT = Path(__file__).resolve().parents[1]
-VERSION = "1.0.0"
+VERSION = json.loads((ROOT / "package.json").read_text(encoding="utf-8"))["version"]
 NAME = "agent-dispatch-console-" + VERSION
 
 

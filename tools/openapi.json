@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "智能体调度台 · Agent Dispatch Console",
-    "version": "1.0.0",
+    "version": "1.0.1",
     "description": "万事利数智中心 · HTTP event ingestion, snapshot and project-scoped access."
   },
   "servers": [
