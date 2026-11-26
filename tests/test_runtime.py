@@ -204,3 +204,15 @@ class HttpIntegrationTest(unittest.TestCase):
         for resource in ("/", "/tc68-demo.html"):
             with urlopen(self.site + resource) as response:
                 self.assertEqual(response.headers["Content-Security-Policy"], "frame-ancestors 'self'")
+
+    def test_independent_entry_module_and_order_handoff(self):
+        with urlopen(self.site + "/") as response:
+            html = response.read().decode()
+        self.assertIn('src="./console.js"', html)
+        self.assertIn('href="https://opc.wensli.cn/dispatch/orders/"', html)
+        version = json.loads((ROOT / "package.json").read_text())["version"]
+        self.assertIn('href="./downloads/agent-dispatch-console-%s.zip"' % version, html)
+        with urlopen(self.site + "/app.js") as response:
+            self.assertIn("import './console.js'", response.read().decode())
+        with urlopen(self.site + "/console.js") as response:
+            self.assertIn("'./graph.js'", response.read().decode())
